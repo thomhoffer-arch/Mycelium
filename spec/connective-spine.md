@@ -37,14 +37,14 @@ keys*, of which any GUID is one edge.
 > stored `IFC_GUID` parameter was unpopulated → no match) and `revitId`/ElementId (one tool
 > was on a *detached copy* → different document, different id space → no match). Lesson baked
 > in below: the stable model-side key is the Revit **UniqueId** (derive the IfcGuid from it),
-> never the stored IFC_GUID param and never raw ElementId, and every record carries a
-> **modelInstanceId** so joins can't cross copies.
+> never the stored IFC_GUID param and never raw ElementId, and every model-derived record
+> carries a **modelInstanceId** so joins can't cross copies.
 
 ## 1. Identity record
 
 Every source emits, per object, as many of these keys as it has. None is globally mandatory
-(except `source`, `sourceLocalId`, `projectKey`, `modelInstanceId`); the join uses whichever
-keys two sources share.
+(except `source`, `sourceLocalId`, `projectKey` — and, on model-derived records,
+`modelInstanceId`); the join uses whichever keys two sources share.
 
 | Key | Meaning | Joins to |
 |---|---|---|
@@ -68,12 +68,16 @@ keys two sources share.
   export round-trip and is inconsistently present (attribute-completeness problem).
 - **`revitId` (ElementId) is document-local** — it MUST NOT be used as a cross-tool join key
   (two copies of the same file have different ElementId spaces). Keep it for diagnostics only.
-- **Every record MUST carry `modelInstanceId`.** A consumer MUST refuse/flag a join between
+- **Every model-derived record (one carrying `uniqueId`/`ifcGuid`) MUST carry
+  `modelInstanceId`** — those keys live in a document's id space, so without the instance a
+  consumer cannot keep joins from crossing copies. Non-model sources (cost, mail, ERP) have no
+  document instance to name and MAY omit it. A consumer MUST refuse/flag a join between
   records whose model instances differ (i.e. different copies of the "same" file).
 - A source that can emit `classification` **SHOULD**, even when it also has a GUID — it is the
   only bridge to non-geometric sources.
 - Keys are additive: emit more over time without breaking consumers. Every record **MUST**
-  carry `source`, `sourceLocalId`, `projectKey`, `modelInstanceId`.
+  carry `source`, `sourceLocalId`, `projectKey`; model-derived records MUST also carry
+  `modelInstanceId`.
 
 ### 1.0 `projectKey` convention (source-agnostic)
 `projectKey` is the **shared, source-neutral project id** every source tags its data with
@@ -235,7 +239,7 @@ to a single sink (local JSONL/Postgres now; durable store later).
 
 ## 7. Conformance checklist for a new source
 
-- [ ] Emits an **identity record** with `source`, `sourceLocalId`, `projectKey`, `modelInstanceId`, plus ≥1 shared key (`uniqueId` for model-derived; `classification` if it has it).
+- [ ] Emits an **identity record** with `source`, `sourceLocalId`, `projectKey`, plus ≥1 shared key (`uniqueId` for model-derived; `classification` if it has it) — and `modelInstanceId` whenever a model-derived key (`uniqueId`/`ifcGuid`) is present.
 - [ ] Uses **`uniqueId` (or derived `ifcGuid`)** as the model-side key — never the stored IFC_GUID param, never raw ElementId.
 - [ ] Emits a **freshness stamp** (`source`, `revisionId`, `asOf`, `confidence`).
 - [ ] Emits **provenance events** for every proposal/write — append-only, `prevHash`-chained, pseudonymous actors.
@@ -252,6 +256,13 @@ to a single sink (local JSONL/Postgres now; durable store later).
 - Canonical reference shapes live here; planning docs reference this file rather than re-declaring shapes.
 
 ### Changelog
+- **v0.1 clarification** (10 Jul 2026) — scoped the `modelInstanceId` MUST to **model-derived
+  records** (those carrying `uniqueId`/`ifcGuid`): the key names a *document instance*, which
+  non-model sources (cost, mail, ERP) do not have — the blanket wording would have made every
+  such source non-conformant, and no implementation (the conformance validator here, Loam's
+  kit) ever enforced it blanket. The validator + checklist now ENFORCE the conditional form
+  (previously unchecked). Join semantics are unchanged: a `modelInstanceId` mismatch still
+  refuses/flags the join. Additive per the versioning policy — no key removed or renamed.
 - **v0.1** (13 Jun 2026) — model-side key changed to Revit **`uniqueId`** (derive `ifcGuid` from it);
   the stored `IFC_GUID` parameter and raw `revitId`/ElementId are deprecated as cross-tool keys;
   added **`modelInstanceId`** (join must not cross document copies); made `classification` + `zone/storey`
