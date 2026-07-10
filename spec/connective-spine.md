@@ -88,6 +88,11 @@ corpus (`kind:'projectkey'`). **Bootstrap for Revit tools only:** so two Revit-r
 deterministic *native* id automatically, both may use `projectKey = "revit:" + ProjectInformation.UniqueId`
 (same open doc → same string); that native id is then mapped once to the canonical assigned key.
 
+This is this repo's canonical home for the convention — **RevitSync**, **PDRA**, and
+**ClashControlConnector** all emit `revit:<ProjectInformation.UniqueId>` (each has its own
+comment near the emit site noting "to match PDRA/Loam" or equivalent); this section is that
+one shared source, so none of the three need to re-derive or restate the convention.
+
 
 ### 1.1 `classification` object
 
