@@ -24,6 +24,8 @@ jobs:
         run: node connectors/example-erpnext/connector.mjs
       - name: example bcf connector self-certifies
         run: node connectors/example-bcf/connector.mjs
+      - name: conformance validator enforces every spec MUST
+        run: node test/conformance.test.mjs
       - name: provenance hash-chain verifier round-trip
         run: node test/provenance.test.mjs
       - name: revit uniqueId -> ifc GlobalId derivation
