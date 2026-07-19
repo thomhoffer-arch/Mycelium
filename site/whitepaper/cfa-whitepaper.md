@@ -8,7 +8,7 @@
 > **How to read this paper.** This is the *theoretical* paper of a three-paper set. It defines the
 > paradigm, its proposed dynamical laws, and the protocol by which it could be confirmed or refuted —
 > and deliberately makes **no claim about any running system's measured performance.** A companion
-> a companion **CFA-0 implementation paper** (in preparation) describes one concrete software realisation
+> **CFA-0 implementation paper** (in preparation) describes one concrete software realisation
 > (its mechanisms, tests, and instrumentation); a future **empirical paper** will report measured energy
 > and performance once the protocol of Part VI has actually been run. The separation is deliberate — theory
 > is judged on coherence and falsifiability, an implementation on what it does, an efficiency claim on

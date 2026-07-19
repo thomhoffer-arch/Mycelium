@@ -3,7 +3,13 @@
   max-width: 760px;
   padding-block: 3rem;
   line-height: 1.6;
+  min-width: 0;                 /* allow shrinking inside the grid track */
+  overflow-wrap: break-word;    /* break long tokens instead of overflowing */
 }
+.spec p, .spec li, .spec h1, .spec h2, .spec h3, .spec h4, .spec td, .spec th {
+  overflow-wrap: break-word;
+}
+.spec code { overflow-wrap: anywhere; }  /* long inline code (e.g. keys) can break */
 .spec h1 { margin-top: 0; }
 .spec h2 { margin-top: 2.2rem; }
 .spec h3 { margin-top: 1.6rem; }
@@ -83,6 +89,9 @@
 .toc a:hover { color: var(--fg); }
 
 @media (max-width: 900px) {
-  .spec-layout { grid-template-columns: 1fr; gap: 0; }
+  /* minmax(0,1fr) — NOT 1fr — so a wide table or long token can't force the
+     column past the viewport (1fr floors at min-content and overflows). */
+  .spec-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .toc { display: none; }
+  .spec table { display: block; overflow-x: auto; }  /* wide tables scroll, don't overflow the page */
 }
