@@ -85,3 +85,14 @@ footer { border-top: 1px solid var(--line); margin-top: 3rem; padding: 2rem 0 3r
   code { font-size: 0.78rem; }
   .hero { padding: 4rem 0 2.5rem; }
 }
+
+/* whitepapers hub + per-part series reader */
+.grid article.paper { transition: border-color .15s ease; }
+.grid article.paper:hover { border-color: var(--accent-soft); }
+.grid article.paper h3 a:hover { color: var(--accent); }
+.paper-meta { color: var(--muted); font-size: .82rem; margin: .6rem 0 0; }
+.crumb { display: inline-block; color: var(--muted); font-size: .9rem; margin: 1.5rem 0 0; }
+.crumb:hover { color: var(--accent); }
+.series-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 1.2rem 0; font-size: .95rem; }
+.series-nav a { color: var(--accent); }
+.series-nav a:hover { color: var(--fg); }
